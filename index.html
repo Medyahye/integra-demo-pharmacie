@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock pharmacie – Démo Integra Solutions</title>
+<meta name="description" content="Démonstration d'une application de gestion de stock pour pharmacie, par Integra Solutions.">
+<style>
+:root{
+  --bg:#ffffff; --surface:#ffffff; --ink:#1f2328; --muted:#646a73; --line:#e3e5e8; --line2:#cdd1d6; --hover:#f4f5f6;
+  --accent:#00796b; --accent-d:#005a4f; --accent-l:#e3f1ef; --accent-m:#a9d4cd;
+  --bad:#b3261c; --warn:#a15c00; --ok:#3b7d4f;
+  --radius:12px; --side:244px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Roboto,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;overflow-x:hidden}
+h1,h2,h3{margin:0;line-height:1.25}
+h1{font-size:1.5rem;font-weight:400}
+h2{font-size:1rem;font-weight:500}
+a{color:var(--accent-d)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::placeholder{color:var(--muted);opacity:1}
+.ico{width:24px;height:24px;fill:currentColor;stroke:none;flex:none}
+.ico.sm{width:20px;height:20px}
+.ico.lg{width:48px;height:48px}
+
+/* mise en page */
+.app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
+.side{background:#fff;border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:8px}
+.logo{display:flex;gap:12px;align-items:center;padding:0 8px 16px;font-weight:500;font-size:.94rem;line-height:1.25}
+.logo-mark{width:40px;height:40px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:14px;padding:0 14px;height:44px;border-radius:22px;color:var(--ink);text-decoration:none;font-weight:500;font-size:.94rem}
+.nav a:hover{background:var(--hover)}
+.nav a.active{background:var(--accent-l);color:var(--accent-d)}
+.nav .cnt{margin-left:auto;color:var(--muted);font-size:.84rem;font-weight:500}
+.nav a.active .cnt{color:var(--accent-d)}
+.side-foot{margin-top:auto;padding:0 12px 4px}
+.demo-badge{display:inline-block;border:1px solid var(--line2);border-radius:6px;padding:2px 8px;font-size:.72rem;color:var(--muted);white-space:nowrap;background:#fff}
+.main{padding:32px 40px 24px;min-width:0}
+.wrap{max-width:1140px;margin:0 auto}
+.topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.topbar h1{flex:1;min-width:0}
+.mobile-brand{display:none}
+.bottom-nav{display:none}
+
+/* composants */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;min-width:0}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.card-h .sub{color:var(--muted);font-size:.86rem}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));margin-bottom:16px}
+.kpi{display:block;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 24px 16px 16px;text-align:left}
+.kpi[data-go]{cursor:pointer}
+.kpi[data-go]:hover{background:var(--hover)}
+.kpi .l{color:var(--muted);font-size:.84rem}
+.kpi .v{font-size:1.6rem;font-weight:400;margin-top:4px;line-height:1.2}
+.kpi .s{color:var(--muted);font-size:.8rem;margin-top:2px}
+.kpis3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+a.btn{text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);background:#fff;color:var(--ink);border-radius:20px;padding:0 18px;font-weight:500;min-height:40px;font-size:.92rem}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-d);border-color:var(--accent-d)}
+.btn.text{border-color:transparent;background:transparent;color:var(--accent-d);padding:0 12px}
+.btn.text:hover{background:var(--accent-l)}
+.btn.danger,.btn.text.danger{color:var(--bad)}
+.btn.text.danger:hover{background:#fdecea}
+.btn.block{width:100%;min-height:48px;font-size:1rem}
+.btn.sm{padding:0 12px;min-height:32px;font-size:.86rem;border-radius:16px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.fab{display:none}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:.8rem;white-space:nowrap;color:var(--muted);background:#fff}
+.b-out,.b-exp,.b-30{color:var(--ink)}
+.b-out:before,.b-exp:before,.b-30:before{content:"";width:8px;height:8px;border-radius:50%;flex:none}
+.b-out:before,.b-exp:before{background:var(--bad)}
+.b-30:before{background:#d96b00}
+.badges{display:flex;gap:5px;flex-wrap:wrap}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.8rem;color:var(--muted)}
+.inp{border:1px solid var(--line2);border-radius:8px;padding:8px 12px;background:#fff;min-height:40px;width:100%;min-width:0}
+.inp:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+.search{position:relative;flex:1;min-width:200px}
+.search .ico{position:absolute;left:12px;top:8px;color:var(--muted);pointer-events:none}
+.search .inp{padding-left:48px}
+.search.big .inp{min-height:48px;border-radius:24px;font-size:1rem;background:var(--hover);border-color:transparent}
+.search.big .ico{top:12px}
+.search.big .inp:focus{background:#fff;border-color:var(--accent)}
+.count{margin-left:auto;align-self:center}
+.bad{color:var(--bad)!important}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.seg button{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:0 14px;min-height:36px;font-size:.88rem;font-weight:500}
+.seg button:hover{background:var(--hover)}
+.seg button.on{background:var(--accent-l);color:var(--accent-d);border-color:var(--accent-l)}
+.muted{color:var(--muted)}
+.small{font-size:.84rem}
+.right{text-align:right}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{text-align:center;color:var(--muted);padding:32px 16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.empty .ico{color:var(--line2)}
+
+/* tableaux */
+table.rt{width:100%;border-collapse:collapse}
+.rt th{text-align:left;font-size:.8rem;font-weight:500;color:var(--muted);padding:8px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rt td{padding:16px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rt tbody tr:last-child td{border-bottom:0}
+.rt tbody tr:hover{background:var(--hover)}
+.rt .pn{font-weight:500}
+.rt .ps{color:var(--muted);font-size:.82rem}
+.rt .acts{display:flex;gap:4px;justify-content:flex-end;flex-wrap:nowrap}
+.rt .acts .btn{white-space:nowrap}
+.rt .th-r,.rt td.right{text-align:right}
+
+/* graphique */
+.chart{width:100%}
+.chart svg{display:block;width:100%;height:auto}
+.chart .bar{fill:var(--accent-m);cursor:pointer}
+.chart .bar.today{fill:var(--accent)}
+.chart .bar:hover,.chart .bar.sel{fill:var(--accent-d)}
+.chart-info{font-size:.88rem;color:var(--muted);min-height:24px;margin-bottom:6px}
+.chart-info b{color:var(--ink);font-weight:500}
+.top-list{display:flex;flex-direction:column;gap:14px}
+.top-row .t{display:flex;justify-content:space-between;gap:10px;font-size:.9rem}
+.top-row .t b{font-weight:500}
+.bar-bg{height:6px;background:var(--hover);border-radius:99px;margin-top:6px;overflow:hidden}
+.bar-fg{height:100%;background:var(--accent);border-radius:99px}
+.alerts{display:flex;flex-direction:column}
+.al{display:flex;gap:14px;padding:12px 4px;border:0;border-bottom:1px solid var(--line);align-items:center;width:100%;background:none;text-align:left}
+.al:last-child{border-bottom:0}
+.al:hover{background:var(--hover)}
+.al .ai{flex:none;display:grid;place-items:center}
+.al .ai.bad{color:var(--bad)}
+.al .ai.warn{color:#c26a00}
+.al .ai.mute{color:var(--muted)}
+.al .tx{flex:1;min-width:0}
+.al .tx b{display:block;font-weight:500;font-size:.92rem}
+.al .tx span{color:var(--muted);font-size:.82rem}
+
+/* caisse */
+.pos{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
+.prod-list{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow:auto;padding-right:2px}
+.prod-btn{display:flex;gap:12px;align-items:center;justify-content:space-between;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;width:100%}
+.prod-btn:hover:not([disabled]){background:var(--hover)}
+.prod-btn[disabled]{opacity:.55;cursor:not-allowed;background:#fafafa}
+.prod-btn .n{font-weight:500}
+.prod-btn .m{color:var(--muted);font-size:.82rem}
+.cart-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.cart-line .n{font-weight:500;font-size:.94rem}
+.cart-line .m{color:var(--muted);font-size:.8rem}
+.qty{justify-self:start;display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.qty button{border:0;background:#fff;width:36px;height:36px;font-size:1.15rem}
+.qty button:hover{background:var(--hover)}
+.qty input{width:48px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);text-align:center;height:36px;min-width:0}
+.qty input:focus{outline:2px solid var(--accent);outline-offset:-2px}
+.total{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0 12px;font-size:1rem}
+.total b{font-size:1.5rem;font-weight:400}
+.sale{border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:8px}
+.sale summary{display:grid;grid-template-columns:90px 150px minmax(0,1fr) 120px 110px;gap:10px;padding:12px 16px;cursor:pointer;align-items:center;list-style:none}
+.sale summary::-webkit-details-marker{display:none}
+.sale summary:hover{background:var(--hover)}
+.sale[open] summary{border-bottom:1px solid var(--line)}
+.sale .det{padding:10px 16px}
+.trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;display:block}
+.lines>div{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:8px 0;font-size:.92rem;border-bottom:1px solid var(--line)}
+.lines>div:last-child{border-bottom:0}
+.lines .lot{display:block;color:var(--muted);font-size:.8rem;margin-top:1px}
+.lines .amt{flex:none;text-align:right;font-weight:500}
+
+/* modales et notifications */
+.overlay{position:fixed;inset:0;background:rgba(31,35,40,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:760px;max-height:92vh;overflow:auto;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.modal.narrow{max-width:460px}
+.modal-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
+.modal-b{padding:18px 20px}
+.modal-f{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form .full{grid-column:1/-1}
+.err{color:var(--bad);font-size:.88rem}
+.modal-b .err:not(:empty){position:sticky;top:68px;z-index:2;background:#fdecea;border:1px solid #f3c6c1;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.inp.invalid{border-color:var(--bad);outline:2px solid #fdecea}
+.x{border:0;background:transparent;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;color:var(--muted)}
+.x:hover{background:var(--hover)}
+.toasts{position:fixed;left:24px;bottom:24px;display:flex;flex-direction:column;gap:8px;z-index:80;width:max-content;max-width:calc(100vw - 48px)}
+.toast{background:#2b2f33;color:#fff;padding:11px 16px;border-radius:8px;box-shadow:0 3px 10px rgba(0,0,0,.25);font-size:.9rem}
+.toast.err{background:#8c1d18}
+
+/* pied de page */
+.foot{margin-top:40px;padding:16px 0 8px;border-top:1px solid var(--line);display:flex;gap:12px 16px;justify-content:space-between;flex-wrap:wrap;align-items:center;font-size:.84rem;color:var(--muted);overflow-wrap:anywhere}
+.foot a{color:var(--muted)}
+.foot a:hover{color:var(--accent-d)}
+
+@media (max-width:1100px){.two{grid-template-columns:minmax(0,1fr)}.pos{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  .app{display:block}
+  .side{display:none}
+  .main{padding:14px 16px 96px}
+  .mobile-brand{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-bottom:16px}
+  .mobile-brand .logo{padding:0}
+  .mobile-brand .demo-badge{margin-left:auto}
+  .bottom-nav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:40;padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+  .bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--muted);font-size:.66rem;font-weight:500;padding:4px 0;position:relative;min-width:0}
+  .bottom-nav a .ico{width:22px;height:22px;padding:0}
+  .bottom-nav a.active{color:var(--accent-d)}
+  .bottom-nav a.active .ico{background:var(--accent-l);border-radius:12px;width:44px;height:26px;padding:3px 11px;box-sizing:border-box}
+  .bottom-nav .cnt{position:absolute;top:0;right:calc(50% - 24px);background:var(--accent);color:#fff;border-radius:99px;font-size:.62rem;padding:0 5px;line-height:16px;font-weight:500}
+  .bottom-nav a{min-height:56px;justify-content:center}
+  h1{font-size:1.35rem}
+  .hide-m{display:none!important}
+  .fab{display:inline-flex;align-items:center;gap:8px;position:fixed;right:16px;bottom:88px;z-index:45;background:var(--accent);color:#fff;text-decoration:none;font-weight:500;height:56px;padding:0 24px 0 16px;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.28)}
+  body[data-route="caisse"] .fab{display:none}
+  .main{padding-bottom:160px}
+  .kpis,.kpis3{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpis3 .kpi:last-child:nth-child(odd){grid-column:1/-1}
+  .kpi{padding:16px}
+  .kpi .v{font-size:1.25rem}
+  .card{padding:16px}
+  .form{grid-template-columns:minmax(0,1fr)}
+  .toasts{left:16px;right:16px;bottom:160px;width:auto;max-width:none}
+  .btn{min-height:48px}
+  .btn.sm{min-height:44px}
+  .seg button{min-height:44px}
+  .inp{min-height:48px}
+  .qty button{width:48px;height:48px}
+  .qty input{height:48px;width:56px}
+  .x{width:48px;height:48px}
+  .prod-btn{min-height:64px}
+  .sale summary{min-height:56px}
+  .sale summary{grid-template-columns:1fr auto;gap:2px 10px}
+  .sale summary .c3,.sale summary .c4{grid-column:1/-1}
+  /* tableaux -> cartes */
+  table.rt,.rt tbody,.rt tr,.rt td{display:block;width:100%}
+  .rt thead{display:none}
+  .rt tr{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:6px 14px;background:#fff}
+  .rt td{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;text-align:right}
+  .rt tbody tr:last-child td{border-bottom:1px solid var(--line)}
+  .rt td:last-child,.rt tbody tr:last-child td:last-child{border-bottom:0}
+  .rt td:before{content:attr(data-label);color:var(--muted);font-size:.78rem;text-align:left;flex:none}
+  .rt td.first{display:block;text-align:left}
+  .rt td.first:before{display:none}
+  .rt td.act{justify-content:flex-end}
+  .rt td.act:before{display:none}
+  .rt .badges{justify-content:flex-end}
+  .rt tbody tr:hover{background:#fff}
+}
+@media print{.side,.bottom-nav,.btn{display:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Icônes : Material Symbols (Outlined, poids 400), Google, licence Apache 2.0 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-dashboard" viewBox="0 -960 960 960"><path d="M510-570v-270h330v270H510ZM120-450v-390h330v390H120Zm390 330v-390h330v390H510Zm-390 0v-270h330v270H120Zm60-390h210v-270H180v270Zm390 330h210v-270H570v270Zm0-450h210v-150H570v150ZM180-180h210v-150H180v150Zm210-330Zm180-120Zm0 180ZM390-330Z"/></symbol>
+    <symbol id="i-inventory_2" viewBox="0 -960 960 960"><path d="M180-80q-24.75 0-42.37-17.63Q120-115.25 120-140v-483q-17-6-28.5-21.39T80-680v-140q0-24.75 17.63-42.38Q115.25-880 140-880h680q24.75 0 42.38 17.62Q880-844.75 880-820v140q0 20.22-11.5 35.61T840-623v483q0 24.75-17.62 42.37Q804.75-80 780-80H180Zm0-540v480h600v-480H180Zm-40-60h680v-140H140v140Zm220 260h240v-60H360v60Zm120 40Z"/></symbol>
+    <symbol id="i-point_of_sale" viewBox="0 -960 960 960"><path d="M260-630q-24.75 0-42.37-17.63Q200-665.25 200-690v-130q0-24.75 17.63-42.38Q235.25-880 260-880h440q24.75 0 42.38 17.62Q760-844.75 760-820v130q0 24.75-17.62 42.37Q724.75-630 700-630H260Zm0-60h440v-130H260v130ZM140-80q-24.75 0-42.37-17.63Q80-115.25 80-140v-70h800v70q0 24.75-17.62 42.37Q844.75-80 820-80H140ZM80-240l145-324q8-16 22.6-26 14.61-10 31.4-10h402q16.79 0 31.4 10 14.6 10 22.6 26l145 324H80Zm260-80h40q8 0 14-6t6-14q0-8-6-14t-14-6h-40q-8 0-14 6t-6 14q0 8 6 14t14 6Zm0-80h40q8 0 14-6t6-14q0-8-6-14t-14-6h-40q-8 0-14 6t-6 14q0 8 6 14t14 6Zm0-80h40q8 0 14-6t6-14q0-8-6-14t-14-6h-40q-8 0-14 6t-6 14q0 8 6 14t14 6Zm120 160h40q8 0 14-6t6-14q0-8-6-14t-14-6h-40q-8 0-14 6t-6 14q0 8 6 14t14 6Zm0-80h40q8 0 14-6t6-14q0-8-6-14t-14-6h-40q-8 0-14 6t-6 14q0 8 6 14t14 6Zm0-80h40q8 0 14-6t6-14q0-8-6-14t-14-6h-40q-8 0-14 6t-6 14q0 8 6 14t14 6Zm120 160h40q8 0 14-6t6-14q0-8-6-14t-14-6h-40q-8 0-14 6t-6 14q0 8 6 14t14 6Zm0-80h40q8 0 14-6t6-14q0-8-6-14t-14-6h-40q-8 0-14 6t-6 14q0 8 6 14t14 6Zm0-80h40q8 0 14-6t6-14q0-8-6-14t-14-6h-40q-8 0-14 6t-6 14q0 8 6 14t14 6Z"/></symbol>
+    <symbol id="i-receipt_long" viewBox="0 -960 960 960"><path d="M222-80q-43.75 0-74.37-30.63Q117-141.25 117-185v-125h127v-570l59.8 60 59.8-60 59.8 60 59.8-60 59.8 60 60-60 60 60 60-60 60 60 60-60v695q0 43.75-30.62 74.37Q781.75-80 738-80H222Zm516-60q20 0 32.5-12.5T783-185v-595H304v470h389v125q0 20 12.5 32.5T738-140ZM357-622v-60h240v60H357Zm0 134v-60h240v60H357Zm333-134q-12 0-21-9t-9-21q0-12 9-21t21-9q12 0 21 9t9 21q0 12-9 21t-21 9Zm0 129q-12 0-21-9t-9-21q0-12 9-21t21-9q12 0 21 9t9 21q0 12-9 21t-21 9ZM221-140h412v-110H177v65q0 20 12.65 32.5T221-140Zm-44 0v-110 110Z"/></symbol>
+    <symbol id="i-event_busy" viewBox="0 -960 960 960"><path d="m381-218-43-43 100-99-100-99 43-43 99 100 99-100 43 43-100 99 100 99-43 43-99-100-99 100ZM180-80q-24 0-42-18t-18-42v-620q0-24 18-42t42-18h65v-60h65v60h340v-60h65v60h65q24 0 42 18t18 42v620q0 24-18 42t-42 18H180Zm0-60h600v-430H180v430Zm0-490h600v-130H180v130Zm0 0v-130 130Z"/></symbol>
+    <symbol id="i-schedule" viewBox="0 -960 960 960"><path d="m627-287 45-45-159-160v-201h-60v225l174 181ZM480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-82 31.5-155t86-127.5Q252-817 325-848.5T480-880q82 0 155 31.5t127.5 86Q817-708 848.5-635T880-480q0 82-31.5 155t-86 127.5Q708-143 635-111.5T480-80Zm0-400Zm0 340q140 0 240-100t100-240q0-140-100-240T480-820q-140 0-240 100T140-480q0 140 100 240t240 100Z"/></symbol>
+    <symbol id="i-production_quantity_limits" viewBox="0 -960 960 960"><path d="M456-593.78q-10-9.77-10-24.22t10-24.22q10-9.78 24-9.78t24 9.78q10 9.77 10 24.22t-10 24.22Q494-584 480-584t-24-9.78ZM450-720v-200h60v200h-60ZM239-101.21q-21-21.21-21-51T239.21-203q21.21-21 51-21T341-202.79q21 21.21 21 51T340.79-101q-21.21 21-51 21T239-101.21Zm404 0q-21-21.21-21-51T643.21-203q21.21-21 51-21T745-202.79q21 21.21 21 51T744.79-101q-21.21 21-51 21T643-101.21ZM62-820v-60h116l170 364h287.71L796-796h67L701-493q-11 19-28.56 30.5T634-451H331l-56 104h491v60H284q-37.66 0-57.33-30T224-378l64-118-148-324H62Z"/></symbol>
+    <symbol id="i-warning" viewBox="0 -960 960 960"><path d="m40-120 440-760 440 760H40Zm104-60h672L480-760 144-180Zm361.5-65.68q8.5-8.67 8.5-21.5 0-12.82-8.68-21.32-8.67-8.5-21.5-8.5-12.82 0-21.32 8.68-8.5 8.67-8.5 21.5 0 12.82 8.68 21.32 8.67 8.5 21.5 8.5 12.82 0 21.32-8.68ZM454-348h60v-224h-60v224Zm26-122Z"/></symbol>
+    <symbol id="i-add" viewBox="0 -960 960 960"><path d="M450-450H200v-60h250v-250h60v250h250v60H510v250h-60v-250Z"/></symbol>
+    <symbol id="i-search" viewBox="0 -960 960 960"><path d="M796-121 533-384q-30 26-70 40.5T378-329q-108 0-183-75t-75-181q0-106 75-181t182-75q106 0 180.5 75T632-585q0 43-14 83t-42 75l264 262-44 44ZM377-389q81 0 138-57.5T572-585q0-81-57-138.5T377-781q-82 0-139.5 57.5T180-585q0 81 57.5 138.5T377-389Z"/></symbol>
+    <symbol id="i-close" viewBox="0 -960 960 960"><path d="m249-207-42-42 231-231-231-231 42-42 231 231 231-231 42 42-231 231 231 231-42 42-231-231-231 231Z"/></symbol>
+    <symbol id="i-delete" viewBox="0 -960 960 960"><path d="M261-120q-24.75 0-42.37-17.63Q201-155.25 201-180v-570h-41v-60h188v-30h264v30h188v60h-41v570q0 24-18 42t-42 18H261Zm438-630H261v570h438v-570ZM367-266h60v-399h-60v399Zm166 0h60v-399h-60v399ZM261-750v570-570Z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 -960 960 960"><path d="M480-160q-133 0-226.5-93.5T160-480q0-133 93.5-226.5T480-800q85 0 149 34.5T740-671v-129h60v254H546v-60h168q-38-60-97-97t-137-37q-109 0-184.5 75.5T220-480q0 109 75.5 184.5T480-220q83 0 152-47.5T728-393h62q-29 105-115 169t-195 64Z"/></symbol>
+    <symbol id="i-content_copy" viewBox="0 -960 960 960"><path d="M300-200q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h440q24 0 42 18t18 42v560q0 24-18 42t-42 18H300Zm0-60h440v-560H300v560ZM180-80q-24 0-42-18t-18-42v-620h60v620h500v60H180Zm120-180v-560 560Z"/></symbol>
+    <symbol id="i-local_pharmacy" viewBox="0 -960 960 960"><path d="M120-120v-60l87-255-87-255v-60h527l62-170 68 27-52 143h115v60l-88 255 88 255v60H120Zm332-161h60v-124h124v-60H512v-124h-60v124H328v60h124v124ZM182-180h596l-88-255 88-255H182l88 255-88 255Zm298-255Z"/></symbol>
+    <symbol id="i-check_circle" viewBox="0 -960 960 960"><path d="m421-298 283-283-46-45-237 237-120-120-45 45 165 166Zm59 218q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Zm0-60q142 0 241-99.5T820-480q0-142-99-241t-241-99q-141 0-240.5 99T140-480q0 141 99.5 240.5T480-140Zm0-340Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="side" id="side">
+    <div class="logo"><span class="logo-mark"><svg class="ico"><use href="#i-local_pharmacy"/></svg></span><span>Pharmacie de démonstration</span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot"><span class="demo-badge">Démo — données fictives</span></div>
+  </aside>
+  <main class="main">
+    <div class="mobile-brand">
+      <div class="logo"><span class="logo-mark"><svg class="ico"><use href="#i-local_pharmacy"/></svg></span><span>Pharmacie de démonstration</span></div>
+      <span class="demo-badge">Démo — données fictives</span>
+    </div>
+    <div class="wrap">
+      <div id="view"></div>
+      <footer class="foot">
+        <span>Integra Solutions · <a href="mailto:cheikhsidielymohamedyahya@gmail.com">cheikhsidielymohamedyahya@gmail.com</a> · <a href="tel:+22236658616">+222 36 65 86 16</a></span>
+        <button class="btn sm text" data-act="reset"><svg class="ico sm"><use href="#i-refresh"/></svg>Réinitialiser</button>
+      </footer>
+    </div>
+  </main>
+</div>
+<a class="fab" id="fab" href="#/caisse"><svg class="ico"><use href="#i-add"/></svg>Vente</a>
+<nav class="bottom-nav" id="bnav"></nav>
+<div id="modalRoot"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============ Utilitaires ============ */
+const LS_KEY = "integra.pharmacie.stock.demo.v1";
+const DAY = 86400000;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const today0 = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const iso = d => d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+const parseISO = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const daysTo = s => Math.round((parseISO(s) - today0()) / DAY);
+const fmtDate = s => { const [y,m,d] = s.split("-"); return d + "/" + m + "/" + y; };
+const fmtDT = ts => { const d = new Date(ts); return fmtDate(iso(d)) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+const fmtNum = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const fmtMRU = n => fmtNum(n) + " MRU";
+const icon = (n, cls = "") => '<svg class="ico ' + cls + '"><use href="#i-' + n + '"/></svg>';
+const empty = (ic, msg) => '<div class="empty">' + icon(ic, "lg") + "<div>" + msg + "</div></div>";
+const full = p => (p.name + " " + p.dosage).trim();
+const norm = s => String(s).replace(/\u00a0/g, " ").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ============ Données de démo ============ */
+const CATS = {
+  AN: "Antalgiques / Antipyrétiques", AI: "Anti-inflammatoires", AB: "Antibiotiques", PA: "Antipaludéens",
+  DB: "Antidiabétiques", CV: "Cardiovasculaire", GA: "Gastro-entérologie", HY: "Réhydratation",
+  RE: "Respiratoire / Allergie", AP: "Antiparasitaires", VI: "Vitamines / Compléments", DE: "Dermatologie / Soins"
+};
+const SUPPLIERS = ["Grossiste A", "Grossiste B", "Dépositaire C", "Dépositaire D", "Grossiste E"];
+// dci|nom|dosage|forme|cat|achat|vente|seuil|emplacement|profil (l=faible, o=rupture, x=rupture avec lot périmé, e=lot périmé, 3=<30j, 9=<90j)
+const RAW = [
+"Paracétamol|Doliprane|500 mg|Comprimé, boîte de 16|AN|22|35|40|A1|",
+"Paracétamol|Paracétamol Gé.|1 000 mg|Comprimé, boîte de 8|AN|14|25|40|A1|",
+"Paracétamol|Efferalgan|500 mg|Comprimé effervescent, boîte de 16|AN|30|48|20|A2|9",
+"Paracétamol|Paracétamol sirop|120 mg/5 mL|Sirop, flacon de 100 mL|AN|28|45|15|A2|l",
+"Acide acétylsalicylique|Aspégic|500 mg|Sachet, boîte de 20|AN|45|75|12|A2|o",
+"Ibuprofène|Ibuprofène Gé.|400 mg|Comprimé, boîte de 30|AI|35|60|25|B1|",
+"Diclofénac|Voltarène|50 mg|Comprimé gastro-résistant, boîte de 30|AI|50|85|15|B1|",
+"Diclofénac|Diclofénac gel|1 %|Gel, tube de 50 g|AI|45|75|10|B2|e",
+"Amoxicilline|Amoxicilline Gé.|500 mg|Gélule, boîte de 12|AB|45|75|30|C1|",
+"Amoxicilline|Clamoxyl dispersible|1 g|Comprimé dispersible, boîte de 6|AB|60|100|20|C1|3",
+"Amoxicilline + acide clavulanique|Augmentin|1 g/125 mg|Sachet, boîte de 8|AB|180|280|10|C1|",
+"Ciprofloxacine|Ciprofloxacine Gé.|500 mg|Comprimé pelliculé, boîte de 10|AB|55|90|15|C2|",
+"Azithromycine|Azithromycine Gé.|250 mg|Comprimé, boîte de 6|AB|90|150|10|C2|l",
+"Métronidazole|Flagyl|500 mg|Comprimé, boîte de 20|AB|40|65|15|C2|",
+"Cotrimoxazole|Bactrim|480 mg|Comprimé, boîte de 20|AB|35|60|15|C2|9",
+"Doxycycline|Doxycycline Gé.|100 mg|Gélule, boîte de 10|AB|30|55|10|C3|",
+"Ceftriaxone|Ceftriaxone Gé.|1 g|Poudre injectable, flacon|AB|60|100|20|C3|",
+"Céfixime|Céfixime Gé.|200 mg|Gélule, boîte de 10|AB|110|180|8|C3|o",
+"Artéméther + luméfantrine|Coartem|20 mg/120 mg|Comprimé, boîte de 24|PA|120|200|25|D1|",
+"Artéméther + luméfantrine|Coartem dispersible|20 mg/120 mg|Comprimé dispersible, boîte de 6|PA|45|80|25|D1|l",
+"Artésunate + amodiaquine|ASAQ|100 mg/270 mg|Comprimé, boîte de 3|PA|70|120|15|D1|",
+"Quinine|Quinine Gé.|300 mg|Comprimé, boîte de 30|PA|80|130|10|D2|3",
+"Sulfadoxine + pyriméthamine|SP Gé.|500 mg/25 mg|Comprimé, boîte de 3|PA|20|40|15|D2|",
+"Metformine|Glucophage|500 mg|Comprimé, boîte de 60|DB|55|90|30|E1|",
+"Metformine|Metformine Gé.|850 mg|Comprimé, boîte de 60|DB|50|85|30|E1|",
+"Glibenclamide|Daonil|5 mg|Comprimé, boîte de 30|DB|35|60|15|E1|",
+"Gliclazide|Diamicron LM|30 mg|Comprimé LM, boîte de 60|DB|140|220|10|E2|e",
+"Insuline humaine NPH|Insuline NPH|100 UI/mL|Flacon de 10 mL (2–8 °C)|DB|160|250|8|Frigo|l",
+"Amlodipine|Amlor|5 mg|Gélule, boîte de 30|CV|45|80|30|F1|",
+"Amlodipine|Amlodipine Gé.|10 mg|Comprimé, boîte de 30|CV|50|90|20|F1|",
+"Énalapril|Énalapril Gé.|10 mg|Comprimé, boîte de 30|CV|40|70|20|F1|",
+"Aténolol|Aténolol Gé.|50 mg|Comprimé, boîte de 28|CV|35|60|15|F2|",
+"Furosémide|Lasilix|40 mg|Comprimé, boîte de 30|CV|30|55|12|F2|9",
+"Losartan|Losartan Gé.|50 mg|Comprimé pelliculé, boîte de 30|CV|70|120|15|F2|",
+"Atorvastatine|Atorvastatine Gé.|20 mg|Comprimé, boîte de 30|CV|90|150|15|F2|o",
+"Oméprazole|Oméprazole Gé.|20 mg|Gélule, boîte de 14|GA|40|70|40|G1|",
+"Diosmectite|Smecta|3 g|Sachet, boîte de 30|GA|90|145|15|G1|",
+"Lopéramide|Imodium|2 mg|Gélule, boîte de 20|GA|45|75|12|G2|",
+"Métoclopramide|Primpéran|10 mg|Comprimé, boîte de 40|GA|25|45|10|G2|x",
+"Phloroglucinol|Spasfon|80 mg|Comprimé, boîte de 30|GA|60|100|12|G2|",
+"Hydroxyde d'aluminium + magnésium|Maalox||Sachet, boîte de 30|GA|70|115|10|G3|3",
+"Sels de réhydratation orale|SRO|20,5 g/sachet|Poudre pour solution buvable, sachet|HY|8|15|100|G3|",
+"Salbutamol|Ventoline|100 µg/dose|Inhalateur, 200 doses|RE|85|140|12|H1|l",
+"Salbutamol|Salbutamol sirop|2 mg/5 mL|Sirop, flacon de 150 mL|RE|30|55|10|H1|",
+"Ambroxol|Ambroxol sirop|30 mg/5 mL|Sirop, flacon de 120 mL|RE|35|60|10|H1|",
+"Cétirizine|Zyrtec|10 mg|Comprimé, boîte de 15|RE|40|70|15|H2|",
+"Loratadine|Loratadine Gé.|10 mg|Comprimé, boîte de 15|RE|30|55|10|H2|",
+"Albendazole|Albendazole Gé.|400 mg|Comprimé à croquer, boîte de 1|AP|15|30|20|H3|",
+"Mébendazole|Vermox|100 mg|Comprimé, boîte de 6|AP|25|45|12|H3|",
+"Ivermectine|Ivermectine Gé.|3 mg|Comprimé, boîte de 4|AP|30|55|10|H3|9",
+"Fer + acide folique|Fer-Folate|200 mg/0,4 mg|Comprimé, boîte de 30|VI|25|45|30|I1|",
+"Vitamine C|Vitamine C|500 mg|Comprimé à croquer, boîte de 30|VI|20|40|20|I1|",
+"Zinc|Zinc dispersible|20 mg|Comprimé dispersible, boîte de 10|VI|18|35|25|I1|",
+"Vitamines B1-B6-B12|Neurobion||Comprimé, boîte de 30|VI|75|120|10|I2|",
+"Povidone iodée|Bétadine|10 %|Solution cutanée, flacon de 125 mL|DE|35|60|12|J1|",
+"Clotrimazole|Canesten|1 %|Crème, tube de 20 g|DE|40|70|10|J1|",
+"Chlorure de sodium|Sérum physiologique|0,9 %|Unidoses, boîte de 20|DE|20|40|20|J2|"
+];
+
+function makeDemo() {
+  const R = rng(20260101);
+  const ri = (a, b) => a + Math.floor(R() * (b - a + 1));
+  const t0 = today0();
+  const lotNo = () => "L" + pad((t0.getFullYear() + ri(0, 2)) % 100) + String.fromCharCode(65 + ri(0, 25)) + ri(100, 999);
+  const mk = (qty, days) => ({ lot: lotNo(), qty, exp: iso(addDays(t0, days)) });
+  const products = RAW.map((row, i) => {
+    const f = row.split("|");
+    const min = +f[7], prof = f[9];
+    let lots = [];
+    if (prof === "o") lots = [];
+    else if (prof === "x") lots = [mk(ri(6, 14), -ri(5, 40))];
+    else if (prof === "l") lots = [mk(Math.max(1, Math.round(min * (0.3 + R() * 0.6))), ri(150, 500))];
+    else {
+      const base = Math.round(min * (4.5 + R() * 5));
+      if (prof === "e") lots = [mk(ri(3, 9), -ri(8, 70)), mk(base, ri(200, 600))];
+      else if (prof === "3") lots = [mk(ri(4, 14), ri(6, 27)), mk(base, ri(200, 600))];
+      else if (prof === "9") lots = [mk(ri(6, 18), ri(34, 85)), mk(base, ri(200, 600))];
+      else {
+        const a = Math.round(base * (0.4 + R() * 0.3));
+        lots = [mk(a, ri(120, 320)), mk(base - a, ri(330, 720))];
+      }
+    }
+    return { id: "P" + pad(i + 1), dci: f[0], name: f[1], dosage: f[2].replace(/(\d) (?=\S)/g, "$1\u00a0"), form: f[3], cat: CATS[f[4]], supplier: SUPPLIERS[i % SUPPLIERS.length],
+      buy: +f[5], sell: +f[6], min, loc: f[8], lots };
+  });
+  // ventes des 30 derniers jours : jours récents = uniquement des produits réellement vendables
+  const weights = products.map(p => (p.sell <= 100 ? 3 : p.sell <= 160 ? 2 : 1) + (/Paracétamol|Amoxicilline|Coartem|SRO|Ibuprofène|Métronidazole/.test(p.name + p.dci) ? 4 : 0));
+  const sellNow = products.map(p => p.lots.some(l => l.qty > 0 && daysTo(l.exp) >= 0));
+  const mkPicker = recent => { const w = weights.map((x, i) => (recent && !sellNow[i]) ? 0 : x); const tot = w.reduce((a, b) => a + b, 0);
+    return () => { let r = R() * tot; for (let i = 0; i < products.length; i++) { r -= w[i]; if (r <= 0 && w[i] > 0) return products[i]; } return products[0]; }; };
+  const pickRecent = mkPicker(true), pickOld = mkPicker(false);
+  const hist = {};
+  const lotFor = (p, recent) => {
+    const cur = p.lots.filter(l => daysTo(l.exp) >= 0 && l.qty > 0);
+    if (recent && cur.length) { const l = cur[ri(0, cur.length - 1)]; return { lot: l.lot, exp: l.exp }; }
+    return hist[p.id] || (hist[p.id] = { lot: lotNo(), exp: iso(addDays(t0, ri(15, 300))) });
+  };
+  const pays = ["Espèces", "Espèces", "Espèces", "Mobile money", "Assurance"];
+  const sales = [];
+  const now = new Date();
+  for (let d = 29; d >= 0; d--) {
+    const day = addDays(t0, -d);
+    let n = ri(34, 50) + (day.getDay() === 5 ? -8 : 0);
+    if (d === 0) n = Math.max(4, Math.round(n * Math.min(1, Math.max(0, now.getHours() - 7) / 13)));
+    const arr = [];
+    for (let k = 0; k < n; k++) {
+      const hmax = d === 0 ? Math.max(8, now.getHours()) : 21;
+      const when = new Date(day.getFullYear(), day.getMonth(), day.getDate(), ri(8, hmax), ri(0, 59));
+      if (d === 0 && when > now) when.setTime(now.getTime() - ri(1, 200) * 60000);
+      const items = [], used = {};
+      const m = ri(1, 4), recent = d <= 12;
+      for (let j = 0; j < m; j++) {
+        const p = (recent ? pickRecent : pickOld)(); if (used[p.id]) continue; used[p.id] = 1;
+        const qty = ri(1, p.sell < 60 ? 4 : p.sell < 150 ? 3 : 2), lf = lotFor(p, recent);
+        items.push({ pid: p.id, name: full(p), qty, price: p.sell, lots: [{ lot: lf.lot, qty, exp: lf.exp }] });
+      }
+      arr.push({ ts: when.getTime(), items, pay: pays[ri(0, pays.length - 1)] });
+    }
+    arr.sort((a, b) => a.ts - b.ts);
+    sales.push(...arr);
+  }
+  sales.forEach((s, i) => { s.id = "V" + String(i + 1).padStart(4, "0"); s.total = s.items.reduce((a, it) => a + it.qty * it.price, 0); });
+  return { v: 1, genDay: iso(t0), dirty: false, products, sales, seqSale: sales.length + 1, seqProd: products.length + 1 };
+}
+
+/* ============ Persistance ============ */
+let S = null;
+let memFallback = null;
+let corrupt = false;
+function validState(d) {
+  const num = x => typeof x === "number" && isFinite(x), str = x => typeof x === "string";
+  const dateOk = x => str(x) && /^\d{4}-\d{2}-\d{2}$/.test(x);
+  if (!d || typeof d !== "object" || d.v !== 1 || !Array.isArray(d.products) || !Array.isArray(d.sales) || !dateOk(d.genDay) || !num(d.seqSale) || !num(d.seqProd)) return false;
+  for (const p of d.products) {
+    if (!p || typeof p !== "object" || !["id", "name", "dci", "dosage", "form", "cat", "supplier", "loc"].every(k => str(p[k])) || !num(p.buy) || !num(p.sell) || !num(p.min) || !Array.isArray(p.lots)) return false;
+    for (const l of p.lots) if (!l || !str(l.lot) || !num(l.qty) || !dateOk(l.exp)) return false;
+  }
+  for (const x of d.sales) {
+    if (!x || !num(x.ts) || !num(x.total) || !str(x.id) || !Array.isArray(x.items)) return false;
+    for (const it of x.items) if (!it || !str(it.pid) || !str(it.name) || !num(it.qty) || !num(it.price) || (it.lots != null && !Array.isArray(it.lots))) return false;
+  }
+  return true;
+}
+function loadState() {
+  let raw = null;
+  try { raw = localStorage.getItem(LS_KEY); } catch (e) { /* stockage indisponible */ }
+  if (raw) {
+    try { const d = JSON.parse(raw); if (validState(d)) return { st: "ok", d }; } catch (e) { /* JSON invalide */ }
+    return { st: "corrupt" };
+  }
+  return memFallback ? { st: "ok", d: memFallback } : { st: "none" };
+}
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { memFallback = S; }
+}
+function markDirty() { S.dirty = true; save(); }
+// Décale toutes les dates des données (péremptions, ventes) du nombre de jours écoulés : la démo reste crédible, rien n'est perdu.
+function shiftToToday() {
+  const t0 = today0(), delta = Math.round((t0 - parseISO(S.genDay)) / DAY);
+  if (!delta) return;
+  const sh = x => iso(addDays(parseISO(x), delta)), now = Date.now();
+  S.products.forEach(p => p.lots.forEach(l => { l.exp = sh(l.exp); }));
+  S.sales.forEach(v => {
+    const d = new Date(v.ts); d.setDate(d.getDate() + delta);
+    let ts = d.getTime();
+    if (ts > now) { // ventes décalées sur aujourd'hui mais « dans le futur » : réparties entre 08:00 et maintenant
+      const open = t0.getTime() + 8 * 3600000, avail = now - open;
+      const f = Math.min(1, Math.max(0, (ts - open) / (13 * 3600000)));
+      ts = avail > 0 ? Math.round(open + f * avail) : now;
+    }
+    v.ts = ts;
+    v.items.forEach(it => (it.lots || []).forEach(l => { if (l.exp) l.exp = sh(l.exp); }));
+  });
+  S.genDay = iso(t0); save();
+}
+function init() {
+  const r = loadState();
+  if (r.st === "ok") { S = r.d; shiftToToday(); }
+  else { S = makeDemo(); if (r.st === "corrupt") corrupt = true; else save(); }
+}
+
+/* ============ Logique métier ============ */
+const lotDays = l => daysTo(l.exp);
+const sellable = p => p.lots.reduce((a, l) => a + (lotDays(l) >= 0 ? l.qty : 0), 0);
+const totalQty = p => p.lots.reduce((a, l) => a + l.qty, 0);
+const stockValue = p => totalQty(p) * p.buy;
+function flags(p) {
+  const s = sellable(p);
+  const live = p.lots.filter(l => l.qty > 0);
+  const f = { out: s === 0, low: s > 0 && s <= p.min,
+    expired: live.some(l => lotDays(l) < 0),
+    d30: live.some(l => { const d = lotDays(l); return d >= 0 && d <= 30; }),
+    d90: live.some(l => { const d = lotDays(l); return d > 30 && d <= 90; }) };
+  f.near = f.expired || f.d30 || f.d90;
+  f.ok = !f.out && !f.low && !f.near;
+  return f;
+}
+function badgesFor(p) {
+  const f = flags(p), b = [];
+  if (f.out) b.push('<span class="badge b-out">Rupture</span>');
+  else if (f.low) b.push('<span class="badge b-low">Stock faible</span>');
+  if (f.expired) b.push('<span class="badge b-exp">Lot périmé</span>');
+  if (f.d30) b.push('<span class="badge b-30">Périme &lt; 30 j</span>');
+  else if (f.d90) b.push('<span class="badge b-90">Périme &lt; 90 j</span>');
+  if (f.ok) b.push('<span class="badge b-ok">OK</span>');
+  return '<div class="badges">' + b.join("") + "</div>";
+}
+function expBadge(days) {
+  if (days < 0) return '<span class="badge b-exp">Périmé depuis\u00a0' + (-days) + "\u00a0j</span>";
+  if (days <= 30) return '<span class="badge b-30">Dans ' + days + "\u00a0j</span>";
+  if (days <= 90) return '<span class="badge b-90">Dans ' + days + "\u00a0j</span>";
+  return '<span class="badge b-ok">Dans ' + days + "\u00a0j</span>";
+}
+function nextExp(p) {
+  const l = p.lots.filter(x => x.qty > 0 && lotDays(x) >= 0).sort((a, b) => a.exp.localeCompare(b.exp))[0];
+  return l ? l.exp : null;
+}
+function salesInLast(days) {
+  const from = addDays(today0(), -(days - 1)).getTime();
+  return S.sales.filter(s => s.ts >= from);
+}
+function sold30(pid) {
+  let q = 0;
+  salesInLast(30).forEach(s => s.items.forEach(it => { if (it.pid === pid) q += it.qty; }));
+  return q;
+}
+function suggestQty(p) {
+  const target = Math.max(p.min * 2, sold30(p.id));
+  const need = Math.max(target - sellable(p), p.min);
+  return Math.ceil(need / 5) * 5;
+}
+function fefoAllocate(p, qty) {
+  const lots = p.lots.filter(l => l.qty > 0 && lotDays(l) >= 0).sort((a, b) => a.exp.localeCompare(b.exp));
+  let need = qty; const out = [];
+  for (const l of lots) { if (need <= 0) break; const t = Math.min(l.qty, need); out.push({ lot: l.lot, qty: t, exp: l.exp }); need -= t; }
+  return need > 0 ? null : out;
+}
+function expiredLots() { const r = []; S.products.forEach(p => p.lots.forEach(l => { if (l.qty > 0) r.push({ p, l, d: lotDays(l) }); })); return r; }
+const prodById = id => S.products.find(p => p.id === id);
+
+/* ============ Navigation ============ */
+const ROUTES = [
+  ["dashboard", "Tableau de bord", "dashboard"],
+  ["stock", "Stock", "inventory_2"],
+  ["caisse", "Caisse", "point_of_sale"],
+  ["ventes", "Ventes", "receipt_long"],
+  ["peremption", "Péremption", "event_busy"],
+  ["ruptures", "Ruptures", "production_quantity_limits"]
+];
+const ui = { stockQ: "", stockCat: "", stockStatus: "", perTab: "30", salesPeriod: "7", salesQ: "", salesLimit: 40, cart: [], posQ: "", pay: "Espèces" };
+let route = "dashboard";
+
+function navCounts() {
+  if (corrupt) return {};
+  let per = 0, rup = 0;
+  S.products.forEach(p => { const f = flags(p); if (f.out || f.low) rup++; if (f.expired || f.d30) per++; });
+  return { peremption: per, ruptures: rup };
+}
+function renderNav() {
+  const c = navCounts();
+  const html = (cls) => ROUTES.map(([k, l, i]) =>
+    '<a href="#/' + k + '" class="' + (route === k ? "active" : "") + '">' + icon(i) + "<span>" + (cls === "b" && k === "dashboard" ? "Accueil" : l) + "</span>" + (c[k] ? '<span class="cnt">' + c[k] + "</span>" : "") + "</a>").join("");
+  $("#nav").innerHTML = html("s");
+  $("#bnav").innerHTML = html("b");
+}
+function go() {
+  const h = (location.hash || "").replace(/^#\//, "");
+  route = ROUTES.some(r => r[0] === h) ? h : "dashboard";
+  render();
+  window.scrollTo(0, 0);
+}
+function renderProblem(title, msg) {
+  $("#view").innerHTML = '<div class="card" role="alert" style="max-width:480px;margin:32px auto;text-align:center"><h1>' + title + '</h1><p class="muted">' + msg + '</p><button class="btn primary" data-act="hardreset">' + icon("refresh", "sm") + "Réinitialiser</button></div>";
+}
+
+function render() {
+  document.body.dataset.route = route;
+  renderNav();
+  if (corrupt) return renderProblem("Données illisibles", "Réinitialisez pour repartir sur les données de démo.");
+  try {
+    const v = $("#view");
+    v.innerHTML = ({ dashboard: viewDashboard, stock: viewStock, caisse: viewCaisse, ventes: viewVentes, peremption: viewPeremption, ruptures: viewRuptures })[route]();
+    const after = { dashboard: afterDashboard, stock: updateStockList, caisse: updatePos, ventes: updateSales }[route];
+    if (after) after();
+  } catch (e) {
+    renderProblem("Affichage impossible", "Réinitialisez les données de démo.");
+  }
+}
+function header(title, actions) {
+  return '<div class="topbar"><h1>' + title + "</h1>" + (actions || "") + "</div>";
+}
+
+/* ============ Tableau de bord ============ */
+function dayTotals() {
+  const out = [];
+  for (let d = 29; d >= 0; d--) { const day = addDays(today0(), -d); out.push({ date: iso(day), total: 0, count: 0 }); }
+  const idx = {}; out.forEach((o, i) => idx[o.date] = i);
+  S.sales.forEach(s => { const k = iso(new Date(s.ts)); if (k in idx) { out[idx[k]].total += s.total; out[idx[k]].count++; } });
+  return out;
+}
+function viewDashboard() {
+  const P = S.products;
+  const value = P.reduce((a, p) => a + stockValue(p), 0);
+  const expVal = P.reduce((a, p) => a + p.lots.reduce((b, l) => b + (lotDays(l) < 0 ? l.qty * p.buy : 0), 0), 0);
+  let out = 0, low = 0, lotsExp = 0, l30 = 0, l90 = 0;
+  P.forEach(p => { const f = flags(p); if (f.out) out++; else if (f.low) low++;
+    p.lots.forEach(l => { if (l.qty <= 0) return; const d = lotDays(l); if (d < 0) lotsExp++; else if (d <= 30) l30++; else if (d <= 90) l90++; }); });
+  const t = iso(today0()), m = t.slice(0, 7);
+  let caDay = 0, nDay = 0, caMonth = 0;
+  S.sales.forEach(s => { const k = iso(new Date(s.ts)); if (k === t) { caDay += s.total; nDay++; } if (k.slice(0, 7) === m) caMonth += s.total; });
+  const K = (l, v, s, go) => '<div class="kpi" role="link" tabindex="0" data-go="' + go + '"><div class="l">' + l + '</div><div class="v">' + v + "</div>" + (s ? '<div class="s">' + s + "</div>" : "") + "</div>";
+  const tot30 = dayTotals().reduce((a, d) => a + d.total, 0);
+  return header("Tableau de bord", '<a class="btn primary hide-m" href="#/caisse">' + icon("add", "sm") + "Nouvelle vente</a>") +
+    '<div class="grid kpis3">' +
+      K("Valeur du stock", fmtMRU(value), "dont " + fmtMRU(expVal) + " périmés", "stock:") +
+      K("Produits", fmtNum(P.length), fmtNum(P.reduce((a, p) => a + totalQty(p), 0)) + " unités", "stock:") +
+      K("Ruptures", out, "", "ruptures:") +
+      K("Sous le seuil", low, "", "ruptures:") +
+      K("Lots périmés", lotsExp, "", "peremption:0") +
+      K("Périme &lt; 30 j", l30, "", "peremption:30") +
+      K("Périme &lt; 90 j", l90, "", "peremption:90") +
+      K("CA du jour", fmtMRU(caDay), nDay + " vente" + (nDay > 1 ? "s" : ""), "ventes:") +
+      K("CA du mois", fmtMRU(caMonth), "30 j : " + fmtMRU(tot30), "ventes:") +
+    "</div>" +
+    '<div class="grid two" style="margin-bottom:16px">' +
+      '<div class="card"><div class="card-h"><h2>Ventes, 30 jours</h2></div><div class="chart-info" id="chartInfo"></div><div class="chart" id="chart"></div></div>' +
+      '<div class="card"><div class="card-h"><h2>Top produits</h2></div>' + topProducts() + "</div>" +
+    "</div>" +
+    '<div class="card"><div class="card-h"><h2>Alertes</h2></div>' + priorityAlerts() + "</div>";
+}
+function topProducts() {
+  const m = {};
+  salesInLast(30).forEach(s => s.items.forEach(it => { const o = m[it.pid] || (m[it.pid] = { name: it.name, q: 0, ca: 0 }); o.q += it.qty; o.ca += it.qty * it.price; }));
+  const arr = Object.values(m).sort((a, b) => b.q - a.q).slice(0, 7);
+  if (!arr.length) return empty("receipt_long", "Aucune vente");
+  const max = arr[0].q;
+  return '<div class="top-list">' + arr.map(o => '<div class="top-row"><div class="t"><b>' + esc(o.name) + '</b><span class="num muted">' + o.q + " u · " + fmtMRU(o.ca) + '</span></div><div class="bar-bg"><div class="bar-fg" style="width:' + Math.round(o.q / max * 100) + '%"></div></div></div>').join("") + "</div>";
+}
+function priorityAlerts() {
+  const items = [];
+  expiredLots().forEach(({ p, l, d }) => {
+    if (d < 0) items.push({ w: 0 - 1000 + d, c: "bad", i: "event_busy", t: "Périmé · " + full(p), s: "Lot " + l.lot + " · " + l.qty + " u · " + fmtDate(l.exp), go: "peremption:0" });
+    else if (d <= 30) items.push({ w: 100 + d, c: "warn", i: "schedule", t: "Dans " + d + " j · " + full(p), s: "Lot " + l.lot + " · " + l.qty + " u · " + fmtDate(l.exp), go: "peremption:30" });
+  });
+  S.products.forEach(p => { const f = flags(p);
+    if (f.out) items.push({ w: 300, c: "bad", i: "production_quantity_limits", t: "Rupture · " + full(p), s: "Suggéré : " + suggestQty(p) + " · " + p.supplier, go: "ruptures:" });
+    else if (f.low) items.push({ w: 400 + sellable(p), c: "mute", i: "warning", t: "Stock faible · " + full(p), s: sellable(p) + " / seuil " + p.min + " · suggéré : " + suggestQty(p), go: "ruptures:" }); });
+  items.sort((a, b) => a.w - b.w);
+  if (!items.length) return empty("check_circle", "Aucune alerte");
+  return '<div class="alerts">' + items.slice(0, 9).map(a => '<button class="al" data-go="' + a.go + '"><span class="ai ' + a.c + '">' + icon(a.i) + '</span><span class="tx"><b>' + esc(a.t) + "</b><span>" + esc(a.s) + "</span></span></button>").join("") + "</div>";
+}
+
+let chartData = [];
+function afterDashboard() { drawChart(); chartSelect(chartData.length - 1); }
+function drawChart() {
+  const el = $("#chart"); if (!el) return;
+  chartData = dayTotals();
+  const W = Math.max(280, el.clientWidth || 600), H = W < 480 ? 200 : 240;
+  const pl = 44, pb = 24, pt = 8, pr = 16;
+  const max = Math.max(1, ...chartData.map(d => d.total));
+  const mag = Math.pow(10, Math.floor(Math.log10(max))); let step = mag;
+  [1, 2, 5, 10].some(k => { step = k * mag; return max / step <= 6; });
+  const top = Math.ceil(max / step) * step;
+  const iw = W - pl - pr, ih = H - pt - pb, bw = iw / chartData.length;
+  let g = "";
+  for (let v = 0; v <= top + 0.001; v += step) {
+    const y = pt + ih - v / top * ih;
+    g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '" stroke="#e3e5e8"/><text x="' + (pl - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#646a73">' + (v >= 1000 ? fmtNum(v / 1000) + " k" : v) + "</text>";
+  }
+  const every = W < 480 ? 5 : 3;
+  chartData.forEach((d, i) => {
+    const h = d.total / top * ih, x = pl + i * bw + bw * 0.14, y = pt + ih - h;
+    g += '<rect class="bar' + (i === chartData.length - 1 ? " today" : "") + '" data-i="' + i + '" x="' + x + '" y="' + y + '" width="' + bw * 0.72 + '" height="' + Math.max(h, 1) + '" rx="2"><title>' + fmtDate(d.date) + " : " + fmtMRU(d.total) + "</title></rect>";
+    if ((chartData.length - 1 - i) % every === 0) g += '<text x="' + (x + bw * 0.36) + '" y="' + (H - 7) + '" text-anchor="middle" font-size="10.5" fill="#646a73">' + d.date.slice(8) + "/" + d.date.slice(5, 7) + "</text>";
+  });
+  el.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Histogramme du chiffre d\'affaires des 30 derniers jours">' + g + "</svg>";
+}
+function chartSelect(i) {
+  const d = chartData[i]; if (!d) return;
+  $("#chartInfo").innerHTML = "<b>" + fmtDate(d.date) + "</b> · " + fmtMRU(d.total) + " · " + d.count + " vente" + (d.count > 1 ? "s" : "");
+  document.querySelectorAll(".chart .bar").forEach(b => b.classList.toggle("sel", +b.dataset.i === i));
+}
+
+/* ============ Stock ============ */
+function viewStock() {
+  const cats = Object.values(CATS);
+  return header("Stock", '<button class="btn text" data-act="receive">' + icon("inventory_2", "sm") + 'Entrée de stock</button><button class="btn primary" data-act="newprod">' + icon("add", "sm") + "Nouveau produit</button>") +
+    '<div class="card"><div class="search big">' + icon("search") + '<input class="inp" id="stockQ" type="search" placeholder="Rechercher un produit" value="' + esc(ui.stockQ) + '" aria-label="Rechercher un produit"></div><div class="filters">' +
+      '<div class="field" style="min-width:200px"><select class="inp" id="stockCat" aria-label="Catégorie"><option value="">Toutes catégories</option>' + cats.map(c => '<option' + (ui.stockCat === c ? " selected" : "") + ">" + esc(c) + "</option>").join("") + "</select></div>" +
+      '<div class="field" style="min-width:200px"><select class="inp" id="stockStatus" aria-label="Statut">' +
+        [["", "Tous statuts"], ["ok", "OK"], ["low", "Stock faible"], ["out", "Rupture"], ["near", "Péremption proche"]].map(o => '<option value="' + o[0] + '"' + (ui.stockStatus === o[0] ? " selected" : "") + ">" + o[1] + "</option>").join("") + "</select></div>" +
+    '<div class="small muted count" id="stockCount"></div></div><div id="stockList"></div></div>';
+}
+function updateStockList() {
+  const q = norm(ui.stockQ.trim());
+  const list = S.products.filter(p => {
+    if (ui.stockCat && p.cat !== ui.stockCat) return false;
+    const f = flags(p);
+    if (ui.stockStatus === "ok" && !f.ok) return false;
+    if (ui.stockStatus === "low" && !f.low) return false;
+    if (ui.stockStatus === "out" && !f.out) return false;
+    if (ui.stockStatus === "near" && !f.near) return false;
+    if (q && !norm([p.name, p.dci, p.dosage, p.supplier, p.loc, p.cat].join(" ")).includes(q)) return false;
+    return true;
+  }).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  $("#stockCount").textContent = list.length + " / " + S.products.length;
+  if (!list.length) { $("#stockList").innerHTML = empty("search", "Aucun résultat"); return; }
+  $("#stockList").innerHTML = '<table class="rt"><thead><tr><th>Produit</th><th>Catégorie</th><th class="th-r">Stock / seuil</th><th>Péremption</th><th class="th-r">Prix</th><th>Statut</th><th></th></tr></thead><tbody>' +
+    list.map(p => { const ne = nextExp(p);
+      return '<tr><td class="first"><div class="pn">' + esc(full(p)) + '</div><div class="ps">' + esc(p.dci) + " · " + esc(p.form) + "</div></td>" +
+        '<td data-label="Catégorie">' + esc(p.cat) + "</td>" +
+        '<td class="right num" data-label="Stock / seuil"><span><b>' + sellable(p) + '</b> <span class="muted small">/ ' + p.min + "</span></span></td>" +
+        '<td data-label="Péremption" class="num">' + (ne ? fmtDate(ne) : "–") + "</td>" +
+        '<td class="right num" data-label="Prix">' + fmtMRU(p.sell) + "</td>" +
+        '<td data-label="Statut">' + badgesFor(p) + "</td>" +
+        '<td class="act"><div class="acts"><button class="btn sm text" data-act="edit" data-id="' + p.id + '">Fiche</button><button class="btn sm text" data-act="receive" data-id="' + p.id + '">' + icon("add", "sm") + "Entrée</button></div></td></tr>"; }).join("") + "</tbody></table>";
+}
+
+/* ============ Péremption ============ */
+function viewPeremption() {
+  const all = expiredLots().sort((a, b) => a.d - b.d);
+  const cnt = { "0": all.filter(x => x.d < 0).length, "30": all.filter(x => x.d >= 0 && x.d <= 30).length, "90": all.filter(x => x.d > 30 && x.d <= 90).length };
+  cnt.all = cnt["0"] + cnt["30"] + cnt["90"];
+  const rows = all.filter(x => ui.perTab === "all" ? x.d <= 90 : ui.perTab === "0" ? x.d < 0 : ui.perTab === "30" ? (x.d >= 0 && x.d <= 30) : (x.d > 30 && x.d <= 90));
+  const tabs = [["0", "Périmés"], ["30", "&lt; 30 j"], ["90", "31 à 90 j"], ["all", "À surveiller"]];
+  const val = rows.reduce((a, x) => a + x.l.qty * x.p.buy, 0);
+  return header("Péremption") +
+    '<div class="seg">' + tabs.map(t => '<button data-pertab="' + t[0] + '" class="' + (ui.perTab === t[0] ? "on" : "") + '">' + t[1] + " (" + cnt[t[0]] + ")</button>").join("") + "</div>" +
+    '<div class="card"><div class="card-h"><h2>' + rows.length + " lot" + (rows.length > 1 ? "s" : "") + '</h2><span class="sub">Valeur : <b class="num">' + fmtMRU(val) + "</b></span></div>" +
+    (rows.length ? '<table class="rt"><thead><tr><th>Produit</th><th>Lot</th><th class="th-r">Qté</th><th>Péremption</th><th>Délai</th><th class="th-r">Valeur</th><th></th></tr></thead><tbody>' +
+      rows.map(x => '<tr><td class="first"><div class="pn">' + esc(full(x.p)) + '</div><div class="ps">' + esc(x.p.dci) + " · " + esc(x.p.loc) + "</div></td>" +
+        '<td data-label="Lot" class="num">' + esc(x.l.lot) + '</td><td class="right num" data-label="Qté">' + x.l.qty + '</td><td class="num" data-label="Péremption">' + fmtDate(x.l.exp) + "</td>" +
+        '<td data-label="Délai">' + expBadge(x.d) + '</td><td class="right num" data-label="Valeur">' + fmtMRU(x.l.qty * x.p.buy) + "</td>" +
+        '<td class="act"><div class="acts">' + (x.d < 0 ? '<button class="btn sm text danger" data-act="dellot" data-id="' + x.p.id + '" data-lot="' + esc(x.l.lot) + '">' + icon("delete", "sm") + "Retirer du stock</button>" : '<button class="btn sm text" data-act="edit" data-id="' + x.p.id + '">Fiche</button>') + "</div></td></tr>").join("") + "</tbody></table>"
+      : empty("event_busy", "Aucun lot")) + "</div>";
+}
+
+/* ============ Ruptures ============ */
+function viewRuptures() {
+  const outs = S.products.filter(p => flags(p).out).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  const lows = S.products.filter(p => flags(p).low).sort((a, b) => sellable(a) / a.min - sellable(b) / b.min);
+  const cost = [...outs, ...lows].reduce((a, p) => a + suggestQty(p) * p.buy, 0);
+  const tbl = (rows) => rows.length ? '<table class="rt"><thead><tr><th>Produit</th><th>Fournisseur</th><th class="th-r">Stock</th><th class="th-r">Seuil</th><th class="th-r">Vendu 30 j</th><th class="th-r" title="Le plus grand de 2 × seuil et des ventes sur 30 jours, moins le stock vendable, arrondi à 5">Suggéré</th><th class="th-r">Coût</th><th></th></tr></thead><tbody>' +
+    rows.map(p => '<tr><td class="first"><div class="pn">' + esc(full(p)) + '</div><div class="ps">' + esc(p.dci) + "</div></td>" +
+      '<td data-label="Fournisseur">' + esc(p.supplier) + '</td><td class="right num" data-label="Stock">' + sellable(p) + '</td><td class="right num" data-label="Seuil">' + p.min + '</td><td class="right num" data-label="Vendu 30 j">' + sold30(p.id) + "</td>" +
+      '<td class="right num" data-label="Suggéré"><b>' + suggestQty(p) + '</b></td><td class="right num" data-label="Coût">' + fmtMRU(suggestQty(p) * p.buy) + "</td>" +
+      '<td class="act"><div class="acts"><button class="btn sm text" data-act="receive" data-id="' + p.id + '">' + icon("add", "sm") + "Réceptionner</button></div></td></tr>").join("") + "</tbody></table>"
+    : empty("check_circle", "Aucun produit");
+  return header("Ruptures", '<button class="btn primary" data-act="copyorder">' + icon("content_copy", "sm") + "Copier la commande</button>") +
+    '<div class="grid kpis" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">' +
+      '<div class="kpi"><div class="l">Ruptures</div><div class="v">' + outs.length + '</div></div>' +
+      '<div class="kpi"><div class="l">Sous le seuil</div><div class="v">' + lows.length + '</div></div>' +
+      '<div class="kpi"><div class="l">Coût de la commande</div><div class="v">' + fmtMRU(cost) + '</div></div></div>' +
+    '<div class="card" style="margin-bottom:16px"><div class="card-h"><h2>Ruptures</h2><span class="muted small">' + outs.length + "</span></div>" + tbl(outs) + "</div>" +
+    '<div class="card"><div class="card-h"><h2>Sous le seuil</h2><span class="muted small">' + lows.length + "</span></div>" + tbl(lows) + "</div>";
+}
+
+function orderText() {
+  const rows = S.products.filter(p => { const f = flags(p); return f.out || f.low; });
+  const by = {}; rows.forEach(p => (by[p.supplier] = by[p.supplier] || []).push(p));
+  let t = "Bon de commande (démo) - " + fmtDate(iso(today0())) + "\n";
+  Object.keys(by).sort().forEach(s => { t += "\n" + s + "\n"; by[s].forEach(p => { t += "  - " + full(p) + " (" + p.form + ") : " + suggestQty(p) + "\n"; }); });
+  return t;
+}
+
+/* ============ Caisse ============ */
+function viewCaisse() {
+  return header("Caisse") +
+    '<div class="grid pos"><div class="card"><div class="card-h"><h2>Produits</h2><span class="sub" id="posHint"></span></div>' +
+      '<div class="search big" style="margin-bottom:16px">' + icon("search") + '<input class="inp" id="posQ" type="search" placeholder="Rechercher un produit" value="' + esc(ui.posQ) + '" aria-label="Rechercher un produit à vendre" autocomplete="off"></div>' +
+      '<div class="prod-list" id="posList"></div></div>' +
+    '<div class="card"><div class="card-h"><h2>Panier</h2><button class="btn sm text" data-act="clearcart">Vider</button></div><div id="cart"></div></div></div>';
+}
+function updatePos() { updatePosList(); updateCart(); }
+function updatePosList() {
+  const q = norm(ui.posQ.trim());
+  let list;
+  if (q) list = S.products.filter(p => norm(p.name + " " + p.dci + " " + p.dosage).includes(q));
+  else { const m = {}; salesInLast(30).forEach(s => s.items.forEach(it => m[it.pid] = (m[it.pid] || 0) + it.qty));
+    list = S.products.slice().sort((a, b) => (m[b.id] || 0) - (m[a.id] || 0)).slice(0, 12); }
+  list = list.sort((a, b) => q ? a.name.localeCompare(b.name, "fr") : 0).slice(0, 30);
+  $("#posHint").textContent = q ? list.length + " résultat" + (list.length > 1 ? "s" : "") : "";
+  $("#posList").innerHTML = list.length ? list.map(p => { const s = sellable(p), f = flags(p);
+    const why = s === 0 ? (f.expired ? "Périmé" : "Rupture") : s + " en stock" + (f.d30 ? " · &lt; 30 j" : "");
+    return '<button class="prod-btn" data-act="addcart" data-id="' + p.id + '"' + (s === 0 ? " disabled" : "") + '><div><div class="n">' + esc(full(p)) + '</div><div class="m">' + esc(p.dci) + " · " + esc(p.form) + '</div><div class="m' + (s === 0 ? " bad" : "") + '">' + why + '</div></div><div class="num"><b>' + fmtMRU(p.sell) + "</b></div></button>"; }).join("")
+    : empty("search", "Aucun produit");
+}
+
+function cartMeta(c, p) {
+  const alloc = fefoAllocate(p, Math.min(c.qty, sellable(p))) || [];
+  return fmtMRU(p.sell) + " × " + c.qty + " · lot" + (alloc.length > 1 ? "s " : " ") + alloc.map(a => esc(a.lot) + " (" + fmtDate(a.exp) + ")").join(", ");
+}
+function cartTotal() { return ui.cart.reduce((a, c) => a + c.qty * prodById(c.pid).sell, 0); }
+function refreshLine(i) {
+  const c = ui.cart[i], p = prodById(c.pid);
+  const m = document.querySelector('[data-linemeta="' + i + '"]'), a = document.querySelector('[data-lineamt="' + i + '"]'), t = $("#cartTotal");
+  if (m) m.innerHTML = cartMeta(c, p);
+  if (a) a.textContent = fmtMRU(c.qty * p.sell);
+  if (t) t.textContent = fmtMRU(cartTotal());
+}
+function updateCart() {
+  const el = $("#cart"); if (!el) return;
+  if (!ui.cart.length) { el.innerHTML = empty("point_of_sale", "Panier vide"); return; }
+  const lines = ui.cart.map((c, i) => { const p = prodById(c.pid), s = sellable(p);
+    return '<div class="cart-line"><div><div class="n">' + esc(full(p)) + '</div><div class="m" data-linemeta="' + i + '">' + cartMeta(c, p) + '</div></div><div class="num right"><b data-lineamt="' + i + '">' + fmtMRU(c.qty * p.sell) + "</b></div>" +
+      '<div class="qty"><button data-act="qty" data-i="' + i + '" data-d="-1" aria-label="Moins">−</button><input type="number" min="1" max="' + s + '" step="1" value="' + c.qty + '" data-qtyin="' + i + '" aria-label="Quantité"><button data-act="qty" data-i="' + i + '" data-d="1" aria-label="Plus">+</button></div>' +
+      '<div class="right"><button class="btn sm text danger" data-act="rm" data-i="' + i + '" aria-label="Retirer">' + icon("delete", "sm") + "</button></div></div>"; }).join("");
+  el.innerHTML = lines + '<div class="total"><span>Total</span><b class="num" id="cartTotal">' + fmtMRU(cartTotal()) + '</b></div>' +
+    '<div class="field" style="margin-bottom:16px"><label for="pay">Paiement</label><select class="inp" id="pay">' + ["Espèces", "Mobile money", "Assurance"].map(x => "<option" + (ui.pay === x ? " selected" : "") + ">" + x + "</option>").join("") + "</select></div>" +
+    '<button class="btn primary block" data-act="checkout">Valider la vente</button>';
+}
+
+// saisie directe de la quantité : mise à jour en place (le bouton « Valider » n'est jamais remplacé) et message si invalide
+function commitQty(i, input) {
+  const c = ui.cart[i]; if (!c) return;
+  const raw = input.value.trim(), n = Number(raw), s = sellable(prodById(c.pid));
+  if (raw === "" || !Number.isInteger(n) || n < 1) { toast("Quantité invalide : nombre entier d'au moins 1 (conservée : " + c.qty + ").", "err"); input.value = c.qty; return; }
+  if (n > s) { toast("Quantité limitée au stock vendable : " + s + ".", "err"); c.qty = s; } else c.qty = n;
+  input.value = c.qty; refreshLine(i);
+}
+function addToCart(id) {
+  const p = prodById(id), s = sellable(p);
+  if (s <= 0) return toast("Vente impossible : " + p.name + " est en rupture ou ses lots sont périmés.", "err");
+  const c = ui.cart.find(x => x.pid === id);
+  if (c) { if (c.qty >= s) return toast("Stock insuffisant : " + s + " disponible(s) pour " + p.name + ".", "err"); c.qty++; }
+  else ui.cart.push({ pid: id, qty: 1 });
+  updateCart();
+}
+function setQty(i, q) {
+  const c = ui.cart[i]; if (!c) return; const p = prodById(c.pid), s = sellable(p);
+  if (!(q >= 1)) q = 1;
+  if (q > s) { q = s; toast("Quantité limitée au stock vendable : " + s + ".", "err"); }
+  c.qty = q;
+}
+function checkout() {
+  if (!ui.cart.length) return toast("Le panier est vide.", "err");
+  const items = [];
+  for (const c of ui.cart) {
+    const p = prodById(c.pid), a = fefoAllocate(p, c.qty);
+    if (!a) return toast("Stock insuffisant ou lot périmé pour " + p.name + ". Ajustez la quantité.", "err");
+    items.push({ pid: p.id, name: full(p), qty: c.qty, price: p.sell, lots: a });
+  }
+  items.forEach(it => { const p = prodById(it.pid); it.lots.forEach(a => { const l = p.lots.find(x => x.lot === a.lot && x.exp === a.exp); l.qty -= a.qty; }); p.lots = p.lots.filter(l => l.qty > 0 || lotDays(l) < 0); });
+  const sale = { id: "V" + String(S.seqSale++).padStart(4, "0"), ts: Date.now(), items, pay: ui.pay, total: items.reduce((a, i) => a + i.qty * i.price, 0) };
+  S.sales.push(sale); markDirty();
+  ui.cart = []; renderNav();
+  openModal("Vente enregistrée", '<div class="muted small" style="margin-bottom:8px"><b>' + sale.id + "</b> · " + fmtDT(sale.ts) + " · " + esc(sale.pay) + "</div>" + saleDetail(sale) +
+    '<div class="total"><span>Total</span><b class="num">' + fmtMRU(sale.total) + "</b></div>", '<button class="btn primary" data-act="closemodal" id="newSale">Nouvelle vente</button>', "narrow");
+  updatePos();
+}
+function saleDetail(s) {
+  return '<div class="lines">' + s.items.map(it => "<div><span>" + esc(it.name) + " <b>× " + it.qty + "</b>" + (it.lots && it.lots.length ? '<span class="lot">Lot' + (it.lots.length > 1 ? "s" : "") + " : " + it.lots.map(l => esc(l.lot) + " (qté " + l.qty + ")").join(", ") + "</span>" : "") + '</span><b class="num amt">' + fmtMRU(it.qty * it.price) + "</b></div>").join("") + "</div>";
+}
+
+/* ============ Historique des ventes ============ */
+function viewVentes() {
+  return header("Ventes") +
+    '<div class="search big" style="margin-bottom:16px">' + icon("search") + '<input class="inp" id="salesQ" type="search" placeholder="Rechercher une vente ou un produit" value="' + esc(ui.salesQ) + '" aria-label="Rechercher une vente"></div>' +
+    '<div class="filters"><div class="field" style="min-width:200px"><select class="inp" id="salesPeriod" aria-label="Période">' + [["1", "Aujourd'hui"], ["7", "7 jours"], ["30", "30 jours"]].map(o => '<option value="' + o[0] + '"' + (ui.salesPeriod === o[0] ? " selected" : "") + ">" + o[1] + "</option>").join("") + "</select></div></div>" +
+    '<div class="grid kpis" id="salesKpi"></div><div id="salesList"></div>';
+}
+function updateSales() {
+  const q = norm(ui.salesQ.trim());
+  const all = salesInLast(+ui.salesPeriod).filter(s => !q || norm(s.id + " " + s.items.map(i => i.name).join(" ")).includes(q)).sort((a, b) => b.ts - a.ts);
+  const tot = all.reduce((a, s) => a + s.total, 0);
+  $("#salesKpi").innerHTML = '<div class="kpi"><div class="l">Ventes</div><div class="v">' + all.length + '</div></div><div class="kpi"><div class="l">Chiffre d\'affaires</div><div class="v">' + fmtMRU(tot) + '</div><div class="s">panier moyen : ' + fmtMRU(all.length ? tot / all.length : 0) + "</div></div>";
+  const show = all.slice(0, ui.salesLimit);
+  $("#salesList").innerHTML = show.length ? show.map(s => '<details class="sale"><summary><b class="num">' + s.id + '</b><span class="num muted">' + fmtDT(s.ts) + '</span><span class="c3 small muted trunc" title="' + esc(s.items.map(i => i.name).join(", ")) + '">' + s.items.length + " article" + (s.items.length > 1 ? "s" : "") + " · " + esc(s.items.map(i => i.name).join(", ")) + '</span><span class="c4 small">' + esc(s.pay) + '</span><b class="num right">' + fmtMRU(s.total) + '</b></summary><div class="det">' + saleDetail(s) + "</div></details>").join("") +
+    (all.length > show.length ? '<div style="text-align:center;margin-top:16px"><button class="btn" data-act="moresales">Afficher plus (' + (all.length - show.length) + ")</button></div>" : "")
+    : '<div class="card">' + empty("receipt_long", "Aucune vente") + "</div>";
+}
+
+/* ============ Modales ============ */
+let modalCb = null;
+function openModal(title, body, footer, cls) {
+  window.__okLoss = false; window.__okExp = false;
+  $("#modalRoot").innerHTML = '<div class="overlay" data-act="overlay"><div class="modal ' + (cls || "") + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="modal-h"><h2>' + esc(title) + '</h2><button class="x" data-act="closemodal" aria-label="Fermer">' + icon("close") + '</button></div><div class="modal-b">' + body + "</div>" + (footer ? '<div class="modal-f">' + footer + "</div>" : "") + "</div></div>";
+  const f = $("#modalRoot input, #modalRoot select, #modalRoot button.primary"); if (f && !/ui-nofocus/.test(cls || "")) { try { f.focus({ preventScroll: true }); } catch (e) {} }
+}
+function closeModal() { $("#modalRoot").innerHTML = ""; }
+function confirmBox(msg, label, cb) {
+  modalCb = cb;
+  openModal("Confirmation", "<p>" + msg + "</p>", '<button class="btn text" data-act="closemodal">Annuler</button><button class="btn text danger" data-act="confirmok">' + label + "</button>", "narrow");
+}
+function inputRow(id, label, val, type, extra, cls) {
+  return '<div class="field ' + (cls || "") + '"><label for="' + id + '">' + label + '</label><input class="inp" id="' + id + '" type="' + (type || "text") + '" value="' + esc(val == null ? "" : val) + '" ' + (extra || "") + "></div>";
+}
+function productForm(p) {
+  const isNew = !p; p = p || { name: "", dci: "", dosage: "", form: "", cat: Object.values(CATS)[0], supplier: SUPPLIERS[0], buy: "", sell: "", min: 10, loc: "", lots: [] };
+  const body = '<div class="form" id="pform">' +
+    inputRow("f_name", "Nom *", p.name) + inputRow("f_dci", "DCI *", p.dci) +
+    inputRow("f_dosage", "Dosage", p.dosage) + inputRow("f_form", "Forme", p.form) +
+    '<div class="field"><label for="f_cat">Catégorie</label><select class="inp" id="f_cat">' + Object.values(CATS).map(c => "<option" + (c === p.cat ? " selected" : "") + ">" + esc(c) + "</option>").join("") + "</select></div>" +
+    '<div class="field"><label for="f_supplier">Fournisseur</label><input class="inp" id="f_supplier" list="suppl" value="' + esc(p.supplier) + '"><datalist id="suppl">' + SUPPLIERS.map(s => '<option value="' + esc(s) + '">').join("") + "</datalist></div>" +
+    inputRow("f_buy", "Prix d'achat (MRU) *", p.buy, "number", 'min="0" step="1" inputmode="numeric"') + inputRow("f_sell", "Prix de vente (MRU) *", p.sell, "number", 'min="0" step="1" inputmode="numeric"') +
+    inputRow("f_min", "Seuil *", p.min, "number", 'min="0" step="1" inputmode="numeric"') + inputRow("f_loc", "Emplacement", p.loc) +
+    (isNew ? '<div class="full"><h2 style="margin:8px 0 0">Lot initial</h2></div>' + inputRow("f_lot", "Lot", "") + inputRow("f_qty", "Quantité", "", "number", 'min="0" step="1"') + inputRow("f_exp", "Péremption", "", "date", "", "full") : "") +
+    "</div>";
+  let lots = "";
+  if (!isNew) {
+    const sorted = p.lots.slice().sort((a, b) => a.exp.localeCompare(b.exp));
+    lots = '<div class="card-h" style="margin-top:24px"><h2>Lots</h2><button class="btn sm text" data-act="receive" data-id="' + p.id + '">' + icon("add", "sm") + "Entrée</button></div>" +
+      (sorted.length ? '<table class="rt"><thead><tr><th>Lot</th><th class="th-r">Qté</th><th>Péremption</th><th>Délai</th><th></th></tr></thead><tbody>' + sorted.map(l => '<tr><td class="num" data-label="Lot">' + esc(l.lot) + '</td><td class="right num" data-label="Qté">' + l.qty + '</td><td class="num" data-label="Péremption">' + fmtDate(l.exp) + '</td><td data-label="Délai">' + expBadge(lotDays(l)) + '</td><td class="act"><div class="acts"><button class="btn sm text danger" data-act="dellot" data-id="' + p.id + '" data-lot="' + esc(l.lot) + '" aria-label="Retirer le lot">' + icon("delete", "sm") + "</button></div></td></tr>").join("") + "</tbody></table>" : empty("inventory_2", "Aucun lot")) +
+      '<div class="small muted" style="margin-top:8px">Vendable : <b>' + sellable(p) + "</b> · Total : " + totalQty(p) + " · Valeur : " + fmtMRU(stockValue(p)) + "</div>";
+  }
+  openModal(isNew ? "Nouveau produit" : full(p), '<div class="err" id="ferr" role="alert"></div>' + body + lots,
+    '<button class="btn text" data-act="closemodal">Annuler</button><button class="btn primary" data-act="saveprod" data-id="' + (isNew ? "" : p.id) + '">Enregistrer</button>');
+}
+
+function readNum(id) { const v = $("#" + id).value; return v === "" ? NaN : Number(v); }
+const MAXV = 10000000;
+function flagField(box, msg, id) {
+  const e = $("#" + box); e.textContent = msg;
+  document.querySelectorAll("#modalRoot .invalid").forEach(x => x.classList.remove("invalid"));
+  if (id) { const el = $("#" + id); el.classList.add("invalid"); try { el.scrollIntoView({ block: "center" }); el.focus({ preventScroll: true }); } catch (x) {} }
+}
+function saveProduct(id) {
+  const g = i => $("#" + i).value.trim();
+  const err = (m, f) => flagField("ferr", m, f);
+  const name = g("f_name"), dci = g("f_dci");
+  if (!name) return err("Le nom est obligatoire.", "f_name");
+  if (!dci) return err("La DCI est obligatoire.", "f_dci");
+  const vals = {};
+  for (const [fid, label, key] of [["f_buy", "Prix d'achat", "buy"], ["f_sell", "Prix de vente", "sell"], ["f_min", "Seuil minimum", "min"]]) {
+    const v = readNum(fid);
+    if (!Number.isInteger(v) || v < 0) return err(label + " : saisissez un nombre entier positif ou nul.", fid);
+    if (v > MAXV) return err(label + " : valeur maximale " + fmtNum(MAXV) + ".", fid);
+    vals[key] = v;
+  }
+  if (vals.sell < vals.buy && !window.__okLoss) { window.__okLoss = true; return err("Prix de vente inférieur au prix d'achat. Enregistrez de nouveau pour confirmer.", "f_sell"); }
+  window.__okLoss = false;
+  const data = { name, dci, dosage: g("f_dosage"), form: g("f_form"), cat: $("#f_cat").value, supplier: g("f_supplier") || "–", buy: vals.buy, sell: vals.sell, min: vals.min, loc: g("f_loc") };
+  let lots = [];
+  if (!id) {
+    const lot = g("f_lot"), qty = readNum("f_qty"), exp = $("#f_exp").value;
+    if (lot || exp || (qty > 0)) {
+      if (!lot) return err("Lot initial : indiquez le numéro de lot (ou videz les trois champs).", "f_lot");
+      if (!Number.isInteger(qty) || qty < 1) return err("Lot initial : la quantité doit être un nombre entier d'au moins 1.", "f_qty");
+      if (qty > 1000000) return err("Lot initial : quantité maximale 1 000 000.", "f_qty");
+      if (!exp) return err("Lot initial : renseignez la date de péremption.", "f_exp");
+      lots.push({ lot, qty, exp });
+    }
+  }
+  if (id) Object.assign(prodById(id), data);
+  else S.products.push(Object.assign({ id: "P" + String(S.seqProd++).padStart(2, "0"), lots }, data));
+  markDirty(); closeModal(); toast(id ? "Produit mis à jour." : "Produit ajouté.", "ok"); render();
+}
+function receiveForm(pid) {
+  const opts = S.products.slice().sort((a, b) => a.name.localeCompare(b.name, "fr")).map(p => '<option value="' + p.id + '"' + (p.id === pid ? " selected" : "") + ">" + esc(full(p)) + "</option>").join("");
+  openModal("Entrée de stock", '<div class="err" id="rerr" role="alert"></div><div class="form"><div class="field full"><label for="r_p">Produit *</label><select class="inp" id="r_p">' + (pid ? "" : '<option value="" selected disabled>Choisir un produit</option>') + opts + "</select></div>" +
+    inputRow("r_lot", "Lot *", "") + inputRow("r_qty", "Quantité *", "", "number", 'min="1" step="1" inputmode="numeric"') +
+    inputRow("r_exp", "Péremption *", "", "date", "", "full") + "</div>",
+    '<button class="btn text" data-act="closemodal">Annuler</button><button class="btn primary" data-act="saveReceive">Enregistrer</button>', "narrow");
+}
+
+function saveReceive() {
+  const pid = $("#r_p").value, lot = $("#r_lot").value.trim(), qty = readNum("r_qty"), exp = $("#r_exp").value;
+  const err = (m, f) => flagField("rerr", m, f);
+  if (!pid) return err("Choisissez le produit concerné.", "r_p");
+  if (!lot) return err("Indiquez le numéro de lot.", "r_lot");
+  if (!Number.isInteger(qty) || qty < 1) return err("La quantité doit être un nombre entier d'au moins 1.", "r_qty");
+  if (qty > 1000000) return err("Quantité maximale : 1 000 000.", "r_qty");
+  if (!exp) return err("Indiquez la date de péremption.", "r_exp");
+  if (daysTo(exp) < 0 && !window.__okExp) { window.__okExp = true; return err("Date dépassée : le lot sera périmé et non vendable. Enregistrez de nouveau pour confirmer.", "r_exp"); }
+  window.__okExp = false;
+  const p = prodById(pid), ex = p.lots.find(l => l.lot === lot && l.exp === exp);
+  if (ex) ex.qty += qty; else p.lots.push({ lot, qty, exp });
+  markDirty(); closeModal(); toast("Entrée enregistrée : " + qty + " × " + p.name + " (lot " + lot + ").", "ok"); render();
+}
+function toast(msg, kind) {
+  const t = document.createElement("div"); t.className = "toast " + (kind || ""); t.textContent = msg; $("#toasts").appendChild(t);
+  setTimeout(() => t.remove(), kind === "err" ? 5000 : 3200);
+}
+function resetDemo() {
+  confirmBox("Effacer les modifications et régénérer les données de démo ?", "Réinitialiser", () => {
+    S = makeDemo(); save(); corrupt = false; ui.cart = []; closeModal(); toast("Données réinitialisées.", "ok"); render();
+  });
+}
+
+/* ============ Événements ============ */
+document.addEventListener("click", e => {
+  const gt = e.target.closest("[data-go]");
+  if (gt) {
+    const [r, arg] = gt.dataset.go.split(":");
+    if (r === "peremption" && arg) ui.perTab = arg;
+    if (r === "stock") { ui.stockStatus = ""; }
+    const h = "#/" + r; if (location.hash === h) go(); else location.hash = h; return;
+  }
+  const bar = e.target.closest(".chart .bar"); if (bar) { chartSelect(+bar.dataset.i); return; }
+  const pt = e.target.closest("[data-pertab]");
+  if (pt) { ui.perTab = pt.dataset.pertab; render(); return; }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act, id = b.dataset.id;
+  if (a === "overlay") { if (e.target === b) closeModal(); return; }
+  switch (a) {
+    case "closemodal": closeModal(); break;
+    case "reset": resetDemo(); break;
+    case "hardreset": S = makeDemo(); save(); corrupt = false; ui.cart = []; toast("Données réinitialisées.", "ok"); render(); break;
+    case "confirmok": { const cb = modalCb; modalCb = null; closeModal(); if (cb) cb(); break; }
+    case "edit": productForm(prodById(id)); break;
+    case "newprod": productForm(null); break;
+    case "saveprod": saveProduct(id); break;
+    case "receive": receiveForm(id); break;
+    case "saveReceive": saveReceive(); break;
+    case "dellot": {
+      const p = prodById(id), lot = b.dataset.lot, l = p.lots.find(x => x.lot === lot);
+      confirmBox("Retirer le lot <b>" + esc(lot) + "</b> de <b>" + esc(p.name) + "</b> (" + l.qty + " u, " + fmtDate(l.exp) + ") ? Définitif.", "Retirer", () => {
+        p.lots = p.lots.filter(x => x !== l); markDirty(); toast("Lot retiré du stock.", "ok"); render(); });
+      break; }
+    case "addcart": addToCart(id); break;
+    case "qty": { const i = +b.dataset.i; const nq = ui.cart[i].qty + +b.dataset.d; if (nq >= 1) setQty(i, nq); updateCart(); break; }
+    case "rm": ui.cart.splice(+b.dataset.i, 1); updateCart(); break;
+    case "clearcart": ui.cart = []; updateCart(); break;
+    case "checkout": checkout(); break;
+    case "moresales": ui.salesLimit += 40; updateSales(); break;
+    case "copyorder": {
+      const t = orderText();
+      let done = false;
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(() => toast("Liste copiée.", "ok"), () => showOrder(t)); done = true; } } catch (er) {}
+      if (!done) showOrder(t);
+      break; }
+  }
+});
+function showOrder(t) { openModal("Liste de commande", '<textarea class="inp" style="min-height:260px;font-family:monospace" readonly>' + esc(t) + "</textarea>", '<button class="btn primary" data-act="closemodal">Fermer</button>'); }
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.id === "stockQ") { ui.stockQ = t.value; updateStockList(); }
+  else if (t.id === "posQ") { ui.posQ = t.value; updatePosList(); }
+  else if (t.id === "salesQ") { ui.salesQ = t.value; ui.salesLimit = 40; updateSales(); }
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "stockCat") { ui.stockCat = t.value; updateStockList(); }
+  else if (t.id === "stockStatus") { ui.stockStatus = t.value; updateStockList(); }
+  else if (t.id === "salesPeriod") { ui.salesPeriod = t.value; ui.salesLimit = 40; updateSales(); }
+  else if (t.id === "pay") ui.pay = t.value;
+  else if (t.dataset && t.dataset.qtyin !== undefined) commitQty(+t.dataset.qtyin, t);
+});
+document.addEventListener("mouseover", e => { const r = e.target.closest(".chart .bar"); if (r) chartSelect(+r.dataset.i); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); else if (e.key === "Enter" && e.target.classList && e.target.classList.contains("kpi")) e.target.click(); });
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (route === "dashboard") drawChart(); }, 120); });
+window.addEventListener("hashchange", go);
+
+/* ============ Démarrage ============ */
+init();
+go();
+</script>
+</body>
+</html>
